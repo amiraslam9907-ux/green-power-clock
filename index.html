@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://www.smard.de; object-src 'none'; base-uri 'none'">
+<title>Green Power Clock</title>
+<meta name="description" content="The best time today to use electricity in Germany.">
+<meta name="theme-color" content="#eef3f1" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0d1715" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Green Power">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<main>
+  <header><h1>Green Power Clock</h1><p id="date" class="hint"></p></header>
+  <div id="update" class="card banner" hidden><span>A new version is available.</span><button type="button" id="updateBtn">Update</button></div>
+  <nav class="seg" aria-label="Pages"><button type="button" data-page="clock" aria-pressed="true">Clock</button><button type="button" data-page="history" aria-pressed="false">History</button><button type="button" data-page="bill" aria-pressed="false">My refund</button></nav>
+  <div id="pageClock" class="page">
+  <section id="wait" class="card"><p id="waitText" role="status">Loading the forecast…</p><button type="button" id="retry" hidden>Try again</button></section>
+  <div id="ready" hidden>
+    <section id="now" class="now" aria-label="Right now">
+      <b id="nowShare"></b><div><h2 id="nowWord"></h2><p id="nowText"></p></div>
+    </section>
+    <section class="card">
+      <h2>Best time today</h2>
+      <div class="seg" role="group" aria-label="What do you want to run?">
+        <button type="button" data-task="wash">Washing<small>2 h</small></button>
+        <button type="button" data-task="dish">Dishwasher<small>3 h</small></button>
+        <button type="button" data-task="car">Car<small>4 h</small></button>
+      </div>
+      <div id="advice" aria-live="polite"></div>
+      <label class="switch"><input type="checkbox" id="night"> Include night (23:00 – 6:00)</label>
+    </section>
+    <section class="card">
+      <div class="head"><h2>Hour by hour</h2>
+        <div class="seg small" role="group" aria-label="Day"><button type="button" data-view="today">Today</button><button type="button" data-view="tomorrow">Tomorrow</button></div></div>
+      <svg id="dial" viewBox="-10 0 340 320" role="img"></svg>
+      <ul class="legend"><li class="high">65% or more</li><li class="mid">45–64%</li><li class="low">Under 45%</li><li class="line">Best time</li></ul>
+      <div id="mix"></div>
+    </section>
+  </div>
+  <details class="card"><summary>How it works</summary>
+    <p>The app compares the forecast for wind and sun with the forecast for electricity use. Water and biomass have no forecast, so it uses the latest measured values.</p>
+    <p>All numbers are estimates for Germany as a whole, not for your street or your electricity contract.</p>
+    <p>In southern Germany, the real share can be lower on windy days. Much of the wind power is in the north, and the power lines can't always carry all of it south.</p>
+    <p>With a fixed electricity price, waiting doesn't lower your bill. It means you use power when more of it is renewable.</p>
+    <p>Nothing about you is collected. Your settings stay on this device.</p>
+    <p>Data: <a href="https://www.smard.de" rel="noopener">Bundesnetzagentur | SMARD.de</a>, <a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener">CC BY 4.0</a>. Percentages are calculated by this app.</p>
+  </details>
+  </div>
+  <div id="pageHistory" class="page" hidden>
+    <p id="histWait" class="card" role="status"></p>
+    <div id="histMain" class="page" hidden>
+      <section class="card"><h2>Does it pick the right time?</h2><div id="histTop" class="stack"></div></section>
+      <section class="card"><h2>Last 30 days</h2><p id="histWeek"></p>
+        <div><div id="histBars" role="group" aria-label="Renewable share per day"></div><div class="ends hint"><span id="histFrom"></span><span id="histTo"></span></div></div>
+        <ul class="legend"><li class="high">65% or more</li><li class="mid">45–64%</li><li class="low">Under 45%</li><li class="dot">Missed the best time</li></ul>
+        <div id="histDay" class="stack" aria-live="polite"></div></section>
+      <section class="card"><h2>By month</h2><table><thead><tr><th scope="col">Month</th><th scope="col">Green</th><th scope="col">Right days</th></tr></thead><tbody id="histMonths"></tbody></table></section>
+      <p id="histNote" class="hint"></p>
+    </div>
+  </div>
+  <div id="pageBill" class="page" hidden>
+    <form id="billSetup" class="card" novalidate>
+      <h2>Will I get money back?</h2>
+      <p>Enter these details once. You'll find them on your electricity bill or in your contract.</p>
+      <label>Billing year started on<input type="date" id="c-start"></label>
+      <label>Meter reading on that day (kWh)<input id="c-reading" inputmode="decimal" autocomplete="off" placeholder="12345"></label>
+      <div class="two">
+        <label>Monthly payment (€)<input id="c-payment" inputmode="decimal" autocomplete="off" placeholder="70"></label>
+        <label>Payments per year<input id="c-payments" inputmode="numeric" autocomplete="off"></label>
+        <label>Price per kWh (cents)<input id="c-price" inputmode="decimal" autocomplete="off" placeholder="35.5"></label>
+        <label>Base price per month (€)<input id="c-base" inputmode="decimal" autocomplete="off" placeholder="12.50"></label>
+      </div>
+      <p class="hint">In German: Abschlag, Arbeitspreis and Grundpreis. Use the prices including tax (brutto).</p>
+      <p id="billError" class="note" role="alert" hidden></p>
+      <button class="primary">Save</button>
+      <button type="button" id="billCancel" class="link">Cancel</button>
+      <button type="button" id="billWipe" class="link">Delete all my refund data</button>
+    </form>
+    <div id="billMain" class="page" hidden>
+      <section class="card"><h2>At the end of the year</h2><div id="billResult" aria-live="polite"></div></section>
+      <form id="readForm" class="card" novalidate>
+        <h2>Add a meter reading</h2>
+        <div class="two"><label>Date<input type="date" id="readDate"></label>
+        <label>Reading (kWh)<input id="readValue" inputmode="decimal" autocomplete="off"></label></div>
+        <p id="readError" class="note" role="alert" hidden></p>
+        <button class="primary">Add reading</button>
+      </form>
+      <section class="card"><h2>Readings</h2><ul id="readList"></ul><button type="button" id="billEdit" class="link">Change my details</button></section>
+    </div>
+    <p class="hint">These numbers stay on this device and are never sent anywhere. With a fixed price, only how much you use affects your refund, not when you use it.</p>
+  </div>
+  <footer class="hint"><span id="status" role="status"></span> <button type="button" id="reload" class="link">Refresh</button><br>Version <span id="version"></span></footer>
+</main>
+<script src="power.js"></script>
+<script src="app.js"></script>
+<script src="bill.js"></script>
+<script src="history.js"></script>
+</body>
+</html>

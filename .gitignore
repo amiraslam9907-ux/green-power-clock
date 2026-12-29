@@ -1,0 +1,3 @@
+data/power.db*
+data/*.tmp
+__pycache__/
