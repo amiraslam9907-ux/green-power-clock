@@ -22,7 +22,7 @@
     $('#histBars').replaceChildren(...days.map(d => {
       const b = node('button', undefined, Power.level(d.share)), bar = node('span');
       b.type = 'button'; b.dataset.day = d.day; b.setAttribute('aria-pressed', d.day === picked);
-      b.setAttribute('aria-label', `${long(d.day)}: ${pct(d.share)}${d.right_pick ? '' : ', missed the best time'}`);
+      b.setAttribute('aria-label', `${long(d.day)}: ${pct(d.share)}${d.right_pick ? '' : ', app picked the wrong time'}`);
       bar.style.height = Math.max(2, Math.min(100, d.share)) + '%';
       if (!d.right_pick) b.classList.add('miss');
       b.append(bar); return b;

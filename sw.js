@@ -1,5 +1,5 @@
 // Bump VERSION on every release (keep in sync with app.js) so phones pick up the update.
-const VERSION = '1.2.0';
+const VERSION = '1.2.1';
 const CACHE = 'greenpower-' + VERSION;
 const DATA_CACHE = 'greenpower-history'; // kept across app updates
 const ASSETS = ['./', './index.html', './styles.css', './power.js', './app.js', './bill.js', './history.js', './manifest.webmanifest',

@@ -1,5 +1,5 @@
 'use strict';
-const VERSION = '1.2.0'; // keep in sync with sw.js
+const VERSION = '1.2.1'; // keep in sync with sw.js
 const KEY = 'greenpower-v1';
 const { HOUR, TZ, local, nextDay, windows, level } = Power;
 const $ = s => document.querySelector(s);
